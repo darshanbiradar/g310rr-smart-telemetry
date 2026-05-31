@@ -9,7 +9,7 @@ public:
 
     RouteEngine(
         RouteProfile profile =
-        RouteProfile::CITY
+        RouteProfile::TRACK
     );
 
     RoutePoint getCurrentPoint();
@@ -20,7 +20,9 @@ private:
 
     int currentIndex;
 
-    RoutePoint route[50];
+    RoutePoint route[30];
+
+    int maxPoints;
 
     void loadCityRoute();
 

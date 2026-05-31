@@ -3,6 +3,7 @@
 RouteEngine::RouteEngine(RouteProfile profile)
 {
     currentIndex = 0;
+    maxPoints = 0;
 
     switch(profile)
     {
@@ -26,42 +27,62 @@ RouteEngine::RouteEngine(RouteProfile profile)
 
 void RouteEngine::loadCityRoute()
 {
-    route[0] = {12.9716, 77.5946, 0, 1, 0};
-    route[1] = {12.9717, 77.5947, 20, 1, 0};
-    route[2] = {12.9718, 77.5948, 35, 2, 5};
-    route[3] = {12.9719, 77.5949, 45, 3, 0};
-    route[4] = {12.9720, 77.5950, 30, 2, -10};
-    route[5] = {12.9721, 77.5951, 15, 1, 0};
+    maxPoints = 8;
+
+    route[0] = {12.9716,77.5946,RideState::ACCELERATE,20};
+    route[1] = {12.9718,77.5948,RideState::CRUISE,35};
+    route[2] = {12.9720,77.5950,RideState::LEFT_CORNER,30};
+    route[3] = {12.9722,77.5952,RideState::CRUISE,40};
+    route[4] = {12.9724,77.5954,RideState::RIGHT_CORNER,35};
+    route[5] = {12.9726,77.5956,RideState::BRAKE,20};
+    route[6] = {12.9728,77.5958,RideState::STOP,0};
+    route[7] = {12.9716,77.5946,RideState::ACCELERATE,20};
 }
 
 void RouteEngine::loadHighwayRoute()
 {
-    route[0] = {12.9716, 77.5946, 0, 1, 0};
-    route[1] = {12.9720, 77.5950, 40, 2, 0};
-    route[2] = {12.9730, 77.5960, 70, 3, 0};
-    route[3] = {12.9740, 77.5970, 100, 4, 0};
-    route[4] = {12.9750, 77.5980, 120, 5, 0};
-    route[5] = {12.9760, 77.5990, 110, 5, 0};
+    maxPoints = 8;
+
+    route[0] = {12.9716,77.5946,RideState::ACCELERATE,40};
+    route[1] = {12.9720,77.5950,RideState::ACCELERATE,80};
+    route[2] = {12.9730,77.5960,RideState::CRUISE,100};
+    route[3] = {12.9740,77.5970,RideState::CRUISE,120};
+    route[4] = {12.9750,77.5980,RideState::CRUISE,120};
+    route[5] = {12.9760,77.5990,RideState::BRAKE,80};
+    route[6] = {12.9770,77.6000,RideState::BRAKE,40};
+    route[7] = {12.9780,77.6010,RideState::STOP,0};
 }
 
 void RouteEngine::loadTrackRoute()
 {
-    route[0] = {12.9716, 77.5946, 0, 1, 0};
-    route[1] = {12.9720, 77.5950, 60, 2, 0};
-    route[2] = {12.9730, 77.5960, 100, 4, 0};
-    route[3] = {12.9740, 77.5970, 140, 6, 0};
-    route[4] = {12.9750, 77.5980, 120, 5, 25};
-    route[5] = {12.9760, 77.5990, 100, 4, -30};
+    maxPoints = 10;
+
+    route[0] = {12.9716,77.5946,RideState::ACCELERATE,40};
+    route[1] = {12.9720,77.5950,RideState::ACCELERATE,80};
+    route[2] = {12.9730,77.5960,RideState::ACCELERATE,120};
+    route[3] = {12.9740,77.5970,RideState::CRUISE,140};
+    route[4] = {12.9750,77.5980,RideState::LEFT_CORNER,100};
+    route[5] = {12.9760,77.5990,RideState::ACCELERATE,130};
+    route[6] = {12.9770,77.6000,RideState::RIGHT_CORNER,90};
+    route[7] = {12.9780,77.6010,RideState::ACCELERATE,140};
+    route[8] = {12.9790,77.6020,RideState::BRAKE,80};
+    route[9] = {12.9800,77.6030,RideState::STOP,0};
 }
 
 void RouteEngine::loadMountainRoute()
 {
-    route[0] = {12.9716, 77.5946, 0, 1, 0};
-    route[1] = {12.9720, 77.5950, 35, 2, 15};
-    route[2] = {12.9730, 77.5960, 45, 3, -25};
-    route[3] = {12.9740, 77.5970, 55, 3, 30};
-    route[4] = {12.9750, 77.5980, 40, 2, -35};
-    route[5] = {12.9760, 77.5990, 30, 2, 20};
+    maxPoints = 10;
+
+    route[0] = {12.9716,77.5946,RideState::ACCELERATE,25};
+    route[1] = {12.9720,77.5950,RideState::LEFT_CORNER,30};
+    route[2] = {12.9730,77.5960,RideState::RIGHT_CORNER,35};
+    route[3] = {12.9740,77.5970,RideState::LEFT_CORNER,40};
+    route[4] = {12.9750,77.5980,RideState::RIGHT_CORNER,45};
+    route[5] = {12.9760,77.5990,RideState::LEFT_CORNER,40};
+    route[6] = {12.9770,77.6000,RideState::RIGHT_CORNER,35};
+    route[7] = {12.9780,77.6010,RideState::BRAKE,20};
+    route[8] = {12.9790,77.6020,RideState::STOP,0};
+    route[9] = {12.9716,77.5946,RideState::ACCELERATE,25};
 }
 
 RoutePoint RouteEngine::getCurrentPoint()
@@ -73,6 +94,6 @@ void RouteEngine::next()
 {
     currentIndex++;
 
-    if(currentIndex > 5)
+    if(currentIndex >= maxPoints)
         currentIndex = 0;
 }

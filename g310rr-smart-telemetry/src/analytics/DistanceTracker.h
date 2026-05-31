@@ -14,17 +14,9 @@ public:
 
 private:
 
-    bool firstPoint;
+    bool firstSample;
 
-    float previousLat;
-    float previousLon;
+    unsigned long previousTimestamp;
 
     float totalDistanceKm;
-
-    float calculateDistance(
-        float lat1,
-        float lon1,
-        float lat2,
-        float lon2
-    );
 };
