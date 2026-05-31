@@ -1,7 +1,9 @@
 #pragma once
 
 #include "../models/TelemetryData.h"
+
 #include "RouteEngine.h"
+#include "AccelerationEngine.h"
 
 class RouteSimulator
 {
@@ -14,4 +16,6 @@ public:
 private:
 
     RouteEngine routeEngine;
+
+    AccelerationEngine accelerationEngine;
 };

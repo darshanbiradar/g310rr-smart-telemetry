@@ -1,4 +1,5 @@
 #include "RouteSimulator.h"
+
 #include <Arduino.h>
 
 RouteSimulator::RouteSimulator()
@@ -15,19 +16,42 @@ TelemetryData RouteSimulator::getNextTelemetry()
 
     data.timestamp = millis();
 
-    data.speed = point.targetSpeed;
-    data.gear = point.targetGear;
-    data.lean = point.targetLean;
+    data.speed =
+        accelerationEngine.update(
+            point.targetSpeed
+        );
 
-    data.latitude = point.latitude;
-    data.longitude = point.longitude;
+    if(data.speed < 20)
+        data.gear = 1;
+    else if(data.speed < 40)
+        data.gear = 2;
+    else if(data.speed < 60)
+        data.gear = 3;
+    else if(data.speed < 80)
+        data.gear = 4;
+    else if(data.speed < 110)
+        data.gear = 5;
+    else
+        data.gear = 6;
+
+    data.lean =
+        point.targetLean;
+
+    data.latitude =
+        point.latitude;
+
+    data.longitude =
+        point.longitude;
 
     data.rpm =
         1500 +
-        (point.targetSpeed * 70);
+        (data.speed * 55);
 
-    data.batteryVoltage = 13.8;
-    data.engineTemp = 85;
+    data.batteryVoltage =
+        13.8;
+
+    data.engineTemp =
+        85;
 
     routeEngine.next();
 
