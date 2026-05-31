@@ -1,12 +1,16 @@
 #pragma once
 
 #include "RoutePoint.h"
+#include "RouteProfile.h"
 
 class RouteEngine
 {
 public:
 
-    RouteEngine();
+    RouteEngine(
+        RouteProfile profile =
+        RouteProfile::CITY
+    );
 
     RoutePoint getCurrentPoint();
 
@@ -16,5 +20,13 @@ private:
 
     int currentIndex;
 
-    RoutePoint route[20];
+    RoutePoint route[50];
+
+    void loadCityRoute();
+
+    void loadHighwayRoute();
+
+    void loadTrackRoute();
+
+    void loadMountainRoute();
 };

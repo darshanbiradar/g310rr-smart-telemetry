@@ -1,42 +1,67 @@
 #include "RouteEngine.h"
 
-RouteEngine::RouteEngine()
+RouteEngine::RouteEngine(RouteProfile profile)
 {
     currentIndex = 0;
 
-    route[0] = {12.9716, 77.5946,   0, 1,   0};
+    switch(profile)
+    {
+        case RouteProfile::CITY:
+            loadCityRoute();
+            break;
 
-    route[1] = {12.9717, 77.5947,  20, 1,   0};
+        case RouteProfile::HIGHWAY:
+            loadHighwayRoute();
+            break;
 
-    route[2] = {12.9719, 77.5949,  40, 2,   0};
+        case RouteProfile::TRACK:
+            loadTrackRoute();
+            break;
 
-    route[3] = {12.9722, 77.5952,  60, 3,   0};
+        case RouteProfile::MOUNTAIN:
+            loadMountainRoute();
+            break;
+    }
+}
 
-    route[4] = {12.9725, 77.5955,  80, 4,   0};
+void RouteEngine::loadCityRoute()
+{
+    route[0] = {12.9716, 77.5946, 0, 1, 0};
+    route[1] = {12.9717, 77.5947, 20, 1, 0};
+    route[2] = {12.9718, 77.5948, 35, 2, 5};
+    route[3] = {12.9719, 77.5949, 45, 3, 0};
+    route[4] = {12.9720, 77.5950, 30, 2, -10};
+    route[5] = {12.9721, 77.5951, 15, 1, 0};
+}
 
-    route[5] = {12.9728, 77.5958, 100, 5,   0};
+void RouteEngine::loadHighwayRoute()
+{
+    route[0] = {12.9716, 77.5946, 0, 1, 0};
+    route[1] = {12.9720, 77.5950, 40, 2, 0};
+    route[2] = {12.9730, 77.5960, 70, 3, 0};
+    route[3] = {12.9740, 77.5970, 100, 4, 0};
+    route[4] = {12.9750, 77.5980, 120, 5, 0};
+    route[5] = {12.9760, 77.5990, 110, 5, 0};
+}
 
-    route[6] = {12.9730, 77.5960,  90, 5,  20};
+void RouteEngine::loadTrackRoute()
+{
+    route[0] = {12.9716, 77.5946, 0, 1, 0};
+    route[1] = {12.9720, 77.5950, 60, 2, 0};
+    route[2] = {12.9730, 77.5960, 100, 4, 0};
+    route[3] = {12.9740, 77.5970, 140, 6, 0};
+    route[4] = {12.9750, 77.5980, 120, 5, 25};
+    route[5] = {12.9760, 77.5990, 100, 4, -30};
+}
 
-    route[7] = {12.9732, 77.5962,  85, 5,  30};
-
-    route[8] = {12.9734, 77.5964,  80, 4,  25};
-
-    route[9] = {12.9736, 77.5966, 100, 5,   0};
-
-    route[10] = {12.9738, 77.5968, 120, 6,  0};
-
-    route[11] = {12.9740, 77.5970, 110, 6, -20};
-
-    route[12] = {12.9742, 77.5972, 100, 5, -30};
-
-    route[13] = {12.9744, 77.5974,  90, 5, -25};
-
-    route[14] = {12.9746, 77.5976,  60, 4,   0};
-
-    route[15] = {12.9748, 77.5978,  30, 2,   0};
-
-    route[16] = {12.9750, 77.5980,   0, 1,   0};
+void RouteEngine::loadMountainRoute()
+{
+    route[0] = {12.9716, 77.5946, 0, 1, 0};
+    route[1] = {12.9720, 77.5950, 35, 2, 15};
+    route[2] = {12.9730, 77.5960, 45, 3, -25};
+    route[3] = {12.9740, 77.5970, 55, 3, 30};
+    route[4] = {12.9750, 77.5980, 40, 2, -35};
+    route[5] = {12.9760, 77.5990, 30, 2, 20};
 }
 
 RoutePoint RouteEngine::getCurrentPoint()
@@ -48,6 +73,6 @@ void RouteEngine::next()
 {
     currentIndex++;
 
-    if(currentIndex > 16)
+    if(currentIndex > 5)
         currentIndex = 0;
 }
