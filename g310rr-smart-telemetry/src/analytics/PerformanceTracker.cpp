@@ -1,4 +1,5 @@
 #include "PerformanceTracker.h"
+
 #include <Arduino.h>
 
 PerformanceTracker::PerformanceTracker()
@@ -20,9 +21,11 @@ void PerformanceTracker::update(
     if(data.speed > topSpeed)
         topSpeed = data.speed;
 
-    if(!runStarted && data.speed > 1)
+    if(!runStarted &&
+       data.speed > 1)
     {
         runStarted = true;
+
         startTime = millis();
     }
 
