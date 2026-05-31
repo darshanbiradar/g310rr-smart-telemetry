@@ -1,15 +1,25 @@
 #include <Arduino.h>
 
+#include "models/TelemetryData.h"
+
 #include "simulation/RouteSimulator.h"
+
 #include "analytics/RideStats.h"
+#include "analytics/DistanceTracker.h"
+#include "analytics/PerformanceTracker.h"
 
 RouteSimulator simulator;
-RideStats stats;
+
+RideStats rideStats;
+DistanceTracker distanceTracker;
+PerformanceTracker performanceTracker;
 
 void printTelemetry(const TelemetryData& data)
 {
     Serial.println();
     Serial.println("====================================");
+
+    Serial.println("LIVE TELEMETRY");
 
     Serial.print("Speed: ");
     Serial.print(data.speed);
@@ -39,26 +49,60 @@ void printTelemetry(const TelemetryData& data)
     Serial.print("Longitude: ");
     Serial.println(data.longitude, 6);
 
-    Serial.println("------------- Ride Stats ------------");
-
-    Serial.print("Max Speed: ");
-    Serial.println(stats.getMaxSpeed());
-
-    Serial.print("Average Speed: ");
-    Serial.println(stats.getAverageSpeed());
-
-    Serial.print("Max Left Lean: ");
-    Serial.println(stats.getMaxLeanLeft());
-
-    Serial.print("Max Right Lean: ");
-    Serial.println(stats.getMaxLeanRight());
+    Serial.println();
+    Serial.println("RIDE STATISTICS");
 
     Serial.print("Ride Duration: ");
-    Serial.print(stats.getRideDurationSeconds());
+    Serial.print(
+        rideStats.getRideDurationSeconds());
     Serial.println(" sec");
 
+    Serial.print("Average Speed: ");
+    Serial.println(
+        rideStats.getAverageSpeed());
+
+    Serial.print("Max Speed: ");
+    Serial.println(
+        rideStats.getMaxSpeed());
+
+    Serial.print("Max Left Lean: ");
+    Serial.println(
+        rideStats.getMaxLeanLeft());
+
+    Serial.print("Max Right Lean: ");
+    Serial.println(
+        rideStats.getMaxLeanRight());
+
     Serial.print("Telemetry Samples: ");
-    Serial.println(stats.getTelemetryCount());
+    Serial.println(
+        rideStats.getTelemetryCount());
+
+    Serial.println();
+    Serial.println("DISTANCE TRACKING");
+
+    Serial.print("Distance Travelled: ");
+    Serial.print(
+        distanceTracker.getTotalDistanceKm());
+    Serial.println(" km");
+
+    Serial.println();
+    Serial.println("PERFORMANCE");
+
+    Serial.print("Top Speed: ");
+    Serial.println(
+        performanceTracker.getTopSpeed());
+
+    Serial.print("0-30 Time: ");
+    Serial.println(
+        performanceTracker.getZeroToThirty());
+
+    Serial.print("0-60 Time: ");
+    Serial.println(
+        performanceTracker.getZeroToSixty());
+
+    Serial.print("0-100 Time: ");
+    Serial.println(
+        performanceTracker.getZeroToHundred());
 
     Serial.println("====================================");
 }
@@ -68,8 +112,10 @@ void setup()
     Serial.begin(115200);
 
     Serial.println();
-    Serial.println("BMW G310RR Smart Telemetry");
-    Serial.println("Simulator Started");
+    Serial.println("====================================");
+    Serial.println("BMW G310RR SMART TELEMETRY");
+    Serial.println("Version 1");
+    Serial.println("====================================");
 }
 
 void loop()
@@ -77,7 +123,11 @@ void loop()
     TelemetryData data =
         simulator.getNextTelemetry();
 
-    stats.update(data);
+    rideStats.update(data);
+
+    distanceTracker.update(data);
+
+    performanceTracker.update(data);
 
     printTelemetry(data);
 
