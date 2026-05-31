@@ -13,7 +13,7 @@ RideStats::RideStats() {
 
     startTime = millis();
 
-    
+    printf("RideStats initialized\n");
 }
 
 void RideStats::update(const TelemetryData& data) {
