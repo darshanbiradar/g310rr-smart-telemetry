@@ -13,6 +13,7 @@
 #include "storage/RideSession.h"
 
 #include "communication/JsonSerializer.h"
+#include "communication/BLETelemetry.h"
 
 RouteSimulator simulator;
 
@@ -24,12 +25,16 @@ CornerDetector cornerDetector;
 RideLogger rideLogger;
 RideSession rideSession;
 
+BLETelemetry bleTelemetry;
+
 void printAnalytics()
 {
     Serial.println();
-    Serial.println("=========== ANALYTICS ===========");
+    Serial.println("========================================");
+    Serial.println("BMW G310RR TELEMETRY ANALYTICS");
+    Serial.println("========================================");
 
-    Serial.print("Ride Duration: ");
+    Serial.print("Ride Duration (sec): ");
     Serial.println(
         rideStats.getRideDurationSeconds());
 
@@ -45,11 +50,11 @@ void printAnalytics()
     Serial.println(
         performanceTracker.getTopSpeed());
 
-    Serial.print("Distance Travelled: ");
+    Serial.print("Distance Travelled (km): ");
     Serial.println(
         distanceTracker.getTotalDistanceKm());
 
-    Serial.print("Corners: ");
+    Serial.print("Corner Count: ");
     Serial.println(
         cornerDetector.getCornerCount());
 
@@ -81,20 +86,22 @@ void printAnalytics()
     Serial.println(
         rideLogger.getLogCount());
 
-    Serial.println("=================================");
+    Serial.println("========================================");
 }
 
 void setup()
 {
     Serial.begin(115200);
 
+    Serial.println();
+    Serial.println("========================================");
+    Serial.println("BMW G310RR SMART TELEMETRY");
+    Serial.println("Version 1.0");
+    Serial.println("========================================");
+
     rideSession.start();
 
-    Serial.println();
-    Serial.println("=================================");
-    Serial.println("BMW G310RR SMART TELEMETRY");
-    Serial.println("Version 1");
-    Serial.println("=================================");
+    bleTelemetry.begin();
 }
 
 void loop()
@@ -115,6 +122,11 @@ void loop()
     String telemetryJson =
         JsonSerializer::serialize(data);
 
+    bleTelemetry.broadcast(
+        telemetryJson);
+
+    Serial.println();
+    Serial.println("LIVE TELEMETRY");
     Serial.println(telemetryJson);
 
     printAnalytics();
