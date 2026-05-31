@@ -1,32 +1,45 @@
 #include "RouteSimulator.h"
 #include <Arduino.h>
-RouteSimulator::RouteSimulator() {
-    currentPoint = 0;
+RouteSimulator::RouteSimulator()
+{
 }
 
-TelemetryData RouteSimulator::getNextTelemetry() {
+TelemetryData RouteSimulator::getNextTelemetry()
+{
+    RoutePoint point =
+        routeEngine.getCurrentPoint();
 
     TelemetryData data{};
 
-    data.timestamp = millis();
+    data.timestamp =
+        millis();
 
-    data.speed = 50 + (currentPoint % 30);
+    data.speed =
+        point.targetSpeed;
 
-    data.rpm = 4000 + (currentPoint * 100);
+    data.gear =
+        point.targetGear;
 
-    data.gear = 3;
+    data.lean =
+        point.targetLean;
 
-    data.lean = (currentPoint % 20) - 10;
+    data.latitude =
+        point.latitude;
 
-    data.batteryVoltage = 13.8;
+    data.longitude =
+        point.longitude;
 
-    data.engineTemp = 85;
+    data.rpm =
+        1500 +
+        (point.targetSpeed * 70);
 
-    data.latitude = 12.9716 + (currentPoint * 0.0001);
+    data.batteryVoltage =
+        13.8;
 
-    data.longitude = 77.5946 + (currentPoint * 0.0001);
+    data.engineTemp =
+        85;
 
-    currentPoint++;
+    routeEngine.next();
 
     return data;
 }

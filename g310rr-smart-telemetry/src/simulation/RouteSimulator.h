@@ -1,14 +1,17 @@
 #pragma once
 
 #include "../models/TelemetryData.h"
+#include "RouteEngine.h"
 
-class RouteSimulator {
-
+class RouteSimulator
+{
 public:
+
     RouteSimulator();
 
     TelemetryData getNextTelemetry();
 
 private:
-    int currentPoint;
+
+    RouteEngine routeEngine;
 };
