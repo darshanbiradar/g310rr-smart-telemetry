@@ -12,6 +12,7 @@ RideStats::RideStats() {
     telemetryCount = 0;
 
     startTime = millis();
+    
 }
 
 void RideStats::update(const TelemetryData& data) {
