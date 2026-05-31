@@ -7,55 +7,31 @@
 #include "analytics/RideStats.h"
 #include "analytics/DistanceTracker.h"
 #include "analytics/PerformanceTracker.h"
+#include "analytics/CornerDetector.h"
+
+#include "storage/RideLogger.h"
+#include "storage/RideSession.h"
+
+#include "communication/JsonSerializer.h"
 
 RouteSimulator simulator;
 
 RideStats rideStats;
 DistanceTracker distanceTracker;
 PerformanceTracker performanceTracker;
+CornerDetector cornerDetector;
 
-void printTelemetry(const TelemetryData& data)
+RideLogger rideLogger;
+RideSession rideSession;
+
+void printAnalytics()
 {
     Serial.println();
-    Serial.println("====================================");
-
-    Serial.println("LIVE TELEMETRY");
-
-    Serial.print("Speed: ");
-    Serial.print(data.speed);
-    Serial.println(" km/h");
-
-    Serial.print("RPM: ");
-    Serial.println(data.rpm);
-
-    Serial.print("Gear: ");
-    Serial.println(data.gear);
-
-    Serial.print("Lean: ");
-    Serial.print(data.lean);
-    Serial.println(" deg");
-
-    Serial.print("Battery: ");
-    Serial.print(data.batteryVoltage);
-    Serial.println(" V");
-
-    Serial.print("Engine Temp: ");
-    Serial.print(data.engineTemp);
-    Serial.println(" C");
-
-    Serial.print("Latitude: ");
-    Serial.println(data.latitude, 6);
-
-    Serial.print("Longitude: ");
-    Serial.println(data.longitude, 6);
-
-    Serial.println();
-    Serial.println("RIDE STATISTICS");
+    Serial.println("=========== ANALYTICS ===========");
 
     Serial.print("Ride Duration: ");
-    Serial.print(
+    Serial.println(
         rideStats.getRideDurationSeconds());
-    Serial.println(" sec");
 
     Serial.print("Average Speed: ");
     Serial.println(
@@ -65,32 +41,29 @@ void printTelemetry(const TelemetryData& data)
     Serial.println(
         rideStats.getMaxSpeed());
 
-    Serial.print("Max Left Lean: ");
-    Serial.println(
-        rideStats.getMaxLeanLeft());
-
-    Serial.print("Max Right Lean: ");
-    Serial.println(
-        rideStats.getMaxLeanRight());
-
-    Serial.print("Telemetry Samples: ");
-    Serial.println(
-        rideStats.getTelemetryCount());
-
-    Serial.println();
-    Serial.println("DISTANCE TRACKING");
-
-    Serial.print("Distance Travelled: ");
-    Serial.print(
-        distanceTracker.getTotalDistanceKm());
-    Serial.println(" km");
-
-    Serial.println();
-    Serial.println("PERFORMANCE");
-
     Serial.print("Top Speed: ");
     Serial.println(
         performanceTracker.getTopSpeed());
+
+    Serial.print("Distance Travelled: ");
+    Serial.println(
+        distanceTracker.getTotalDistanceKm());
+
+    Serial.print("Corners: ");
+    Serial.println(
+        cornerDetector.getCornerCount());
+
+    Serial.print("Left Corners: ");
+    Serial.println(
+        cornerDetector.getLeftCornerCount());
+
+    Serial.print("Right Corners: ");
+    Serial.println(
+        cornerDetector.getRightCornerCount());
+
+    Serial.print("Max Corner Lean: ");
+    Serial.println(
+        cornerDetector.getMaxCornerLean());
 
     Serial.print("0-30 Time: ");
     Serial.println(
@@ -104,18 +77,24 @@ void printTelemetry(const TelemetryData& data)
     Serial.println(
         performanceTracker.getZeroToHundred());
 
-    Serial.println("====================================");
+    Serial.print("Telemetry Samples: ");
+    Serial.println(
+        rideLogger.getLogCount());
+
+    Serial.println("=================================");
 }
 
 void setup()
 {
     Serial.begin(115200);
 
+    rideSession.start();
+
     Serial.println();
-    Serial.println("====================================");
+    Serial.println("=================================");
     Serial.println("BMW G310RR SMART TELEMETRY");
     Serial.println("Version 1");
-    Serial.println("====================================");
+    Serial.println("=================================");
 }
 
 void loop()
@@ -129,7 +108,16 @@ void loop()
 
     performanceTracker.update(data);
 
-    printTelemetry(data);
+    cornerDetector.update(data);
+
+    rideLogger.log(data);
+
+    String telemetryJson =
+        JsonSerializer::serialize(data);
+
+    Serial.println(telemetryJson);
+
+    printAnalytics();
 
     delay(1000);
 }
